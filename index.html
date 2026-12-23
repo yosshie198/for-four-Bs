@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#29251f"><link rel="manifest" href="manifest.json"><title>for four Bs</title><style>*{box-sizing:border-box}body{background:#24221e;color:#e9dcc4;font:16px system-ui;margin:auto;max-width:850px;padding:16px}header{text-align:center;background:#151410;padding:20px;border-radius:12px}h1{font-style:italic;font-size:42px;margin:0}small{color:#b7a585}button,input,select{font:inherit;border:1px solid #75664e;border-radius:7px;padding:10px;background:#403a30;color:#f1e5cf;min-height:44px}button{cursor:pointer}button.active,.on{background:#b68b56!important;color:#17150f}nav{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}section{background:#353129;padding:14px;border-radius:10px;margin:12px 0}.lcd{background:#aab58d;color:#26341e;padding:16px;border-radius:5px;font-weight:bold}label{display:block;margin:8px 0}select{max-width:100%;width:100%}input[type=number]{width:90px}input[type=range]{width:120px}.steps{display:grid;grid-template-columns:repeat(16,1fr);gap:2px}.steps button{padding:0;min-height:30px;border-radius:3px;font-size:10px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}a{color:#d6b27c}#status{white-space:pre-wrap}canvas{width:100%;height:90px} input{max-width:100%}button{touch-action:manipulation}.steps button{min-height:40px}#total{color:#dbbd81}#pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;margin:10px 0}#pads button{background:linear-gradient(#524d43,#39362f);border-top:4px solid var(--ink);box-shadow:0 3px #171510;aspect-ratio:1.05;padding:2px;font:bold clamp(11px,3vw,16px) system-ui;overflow:hidden;touch-action:none}#pads small{display:block;color:var(--ink);font-size:10px;margin-bottom:5px}#pads .flash{background:var(--ink);color:#222;transform:translateY(2px)}#live .row{margin:8px 0;justify-content:space-between;gap:4px}#live .row button{font-size:14px;padding:7px}#live .record{background:#ac4138}#padLCD{padding:10px;font: bold 15px monospace}summary{padding:16px 0;cursor:pointer}body:has(#live) header{display:none}@media(max-width:500px){body{padding:7px}section{padding:9px}#live label{font-size:13px}#live input[type=checkbox]{min-height:0}}
-</style><header><small>BATTLES × BEATS</small><h1>for four Bs</h1><small>RAP & BEAT WORKSTATION / 0.4</small></header><section class="lcd">MASTER BPM <input id="bpm" type="number" min="40" max="240" value="95"> <button id="tap">TAP × 4</button><div id="status">READY</div></section><button id="total" onclick="switchMode('LIBRARY')">音源を登録</button> <small id="offline"></small><div class="row"><b id="bankName"></b><button id="bankButton" onclick="changeBank()"></button></div><nav id="nav"></nav><main id="main"></main><script src="catalog.js"></script><script>const internal=localStorage.getItem('ffb-bank')!=='private'
+</style><header><small>BATTLES × BEATS</small><h1>for four Bs</h1><small>RAP & BEAT WORKSTATION / 0.5</small></header><section class="lcd">MASTER BPM <input id="bpm" type="number" min="40" max="240" value="95"> <button id="tap">TAP × 4</button><div id="status">READY</div></section><button id="total" onclick="switchMode('LIBRARY')">音源を登録</button> <small id="offline"></small> <button onclick="offlineTest(true)">起動ファイル再保存</button><div class="row"><b id="bankName"></b><button id="bankButton" onclick="changeBank()"></button></div><nav id="nav"></nav><main id="main"></main><script src="catalog.js"></script><script>const internal=localStorage.getItem('ffb-bank')!=='private'
 const stock=['Kick','Snare','Clap','Hihat','Open Hat','Percussion','Cymbal','FX'].flatMap((cat,c)=>['Deep Punch Sub','Dust Snap Rim','Hands Stack Air','Tick Tight Soft','Wash Lift Loose','Conga Wood Cowbell','Ride Crash Bell','Laser Drop Signal'][c].split(' ').map((label,v)=>({cat,name:cat+' ('+label+')',c,v,url:'kit'+c+'-'+v})))
-;[['Boom Bap','Trap','Four on Floor','Shuffle'],['Midnight Keys','Neon Bells','Low Rider','After Rain']].forEach((a,j)=>a.forEach((name,v)=>stock.push({name,cat:j?'Melody Loop':'Drum Loop',v,url:'beat'+j+v})))
+;[['Boom Bap','Trap','Four on Floor','Shuffle','UK Drill','Dark Drill'],['Midnight Keys','Neon Bells','Low Rider','After Rain']].forEach((a,j)=>a.forEach((name,v)=>stock.push({name,cat:j?'Melody Loop':'Drum Loop',v,url:'beat'+j+v})))
 const activeBank=internal?stock:catalog
 function changeBank(){
  if(busy||playing||run)return status('停止または保存完了後に切替できます')
@@ -47,7 +47,20 @@ function generated(x,bpmValue){
  }
  for(let j=0;j<4;j++){
  const o=j*4
- if(x.cat==='Drum Loop'){
+ if(x.cat==='Drum Loop'){ if(v>=4){
+ const dark=v===5
+ const kicks=(dark?[[0,1.25,2.75,3.5],[.5,1.75,3.25],[0,.75,2.5,3.75],[0,1.5,2.75]]:[[0,1.75,2.5],[0,.75,2.75,3.5],[0,1.5,2.75],[.25,1.75,3,3.75]])[j]
+ for(const k of kicks)strike(0,o+k,.86,dark?2:1)
+ const back=j%2?2.5:2
+ strike(1,o+back,.75,1);strike(2,o+back+.012,.31,0)
+ for(const k of [0,.75,1.5,2,2.75,3.5])strike(3,o+k,.42,1)
+ for(const k of (dark?[.25,1.25,2.25,3.25]:[.5,1.25,3.25]))strike(3,o+k,.15,2)
+ if(j%2)for(let k=1;k<=3;k++)strike(3,o+3.5+k/8,.24+.04*k,0)
+ strike(4,o+(j%2?1.5:3),.29,1)
+ if(dark)strike(5,o+1.875,.19,1)
+ continue
+ }
+
  for(const k of [[0,1.5,2.75],[0,.75,1.75,3.5],[0,1,2,3],[0,5/3,8/3]][v])strike(0,o+k,.82,[0,2,1,0][v])
  for(const k of v===1?[2]:[1,3])strike(v===2?2:1,o+k,.69,v%3)
  for(let k=0;k<8;k++)strike(v===2&&k%2?4:3,o+k/2+(k%2?[.065,0,0,1/6][v]:0),k%2?.26:.37,v%3)
@@ -212,5 +225,29 @@ async function padExport(){
 }
 document.addEventListener('keydown',e=>{if(mode==='BEAT MAKER'&&$('live')&&!$('live').hidden&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!/INPUT|SELECT/.test(e.target.tagName)){const i=keys.indexOf(e.key.toUpperCase());if(i>=0)hit(i)}})
 
-function init(){$('bankName').textContent=internal?'内蔵音源 ON':'マイ音源 ON';$('bankButton').textContent=internal?'マイ音源へ':'内蔵音源へ';render();refresh().catch(()=>status('端末保存を利用できません'));if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('offline').textContent='アプリ保存済み').catch(()=>{})}init()
-</script></html>
+function init(){$('bankName').textContent=internal?'内蔵音源 ON':'マイ音源 ON';$('bankButton').textContent=internal?'マイ音源へ':'内蔵音源へ';render();refresh().catch(()=>status('端末保存を利用できません'));async function offlineTest(repair=false){
+ const el=$('offline')
+ el.textContent='保存状態を確認中…'
+ try{
+ const sw=navigator.serviceWorker
+ if(!sw)throw Error()
+ if(!sw.controller)await sw.register('./sw.js',{scope:'./',updateViaCache:'none'})
+ const check=new Promise(async resolve=>{
+ setTimeout(()=>resolve(false),12000)
+ await sw.ready
+ const ch=new MessageChannel()
+ ch.port1.onmessage=e=>resolve(e.data)
+ sw.controller?.postMessage(repair?'repair':'check',[ch.port2])
+ })
+ if(!await check)throw Error()
+ el.textContent='起動ファイル保存済み'
+ }catch{el.textContent='未確認：オンラインで再保存'}
+}
+function boot(){
+ if(!navigator.serviceWorker)return
+ const sw=navigator.serviceWorker
+ sw.addEventListener('controllerchange',()=>offlineTest())
+ sw.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{})
+ offlineTest()
+}
+window.offlineTest=offlineTest;boot()}init()</script></html>

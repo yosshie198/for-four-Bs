@@ -1,4 +1,29 @@
-const C='fourBs-v04';
-self.oninstall=e=>e.waitUntil((async()=>{const c=await caches.open(C);for(const path of ['./','index.html','catalog.js','manifest.json'])await c.add(new Request(path,{cache:'reload'}));await self.skipWaiting()})());
-self.onactivate=e=>e.waitUntil(self.clients.claim());
-self.onfetch=e=>{if(e.request.url.startsWith(self.registration.scope))e.respondWith(caches.open(C).then(async c=>await c.match(e.request,{ignoreSearch:true})||fetch(e.request)))}
+const C='fourBs-v05',root=self.registration.scope,files=['index.html','catalog.js','manifest.json']
+async function save(){
+ const list=await Promise.all(files.map(async f=>{
+ const r=await fetch(new URL(f,root),{cache:'no-store'})
+ if(!r.ok)throw Error(f)
+ if(f==='index.html'&&!(await r.clone().text()).includes('WORKSTATION / 0.5'))throw Error('version')
+ return r}))
+ const c=await caches.open(C)
+ await Promise.all(files.map((f,i)=>c.put(new URL(f,root).href,list[i])))
+}
+self.oninstall=e=>e.waitUntil(save().then(()=>self.skipWaiting()))
+self.onactivate=e=>e.waitUntil(self.clients.claim())
+self.onmessage=e=>e.waitUntil((async()=>{
+ try{
+ if(e.data==='repair')await save()
+ const c=await caches.open(C)
+ const ok=(await Promise.all(files.map(f=>c.match(new URL(f,root).href)))).every(Boolean)
+ e.ports[0].postMessage(ok)
+ }catch{e.ports[0].postMessage(false)}
+})())
+self.onfetch=e=>{
+ const r=e.request
+ if(r.method!=='GET'||!r.url.startsWith(root))return
+ const key=r.mode==='navigate'?root+'index.html':r.url
+ e.respondWith((async()=>{
+ try{const cached=await (await caches.open(C)).match(key,{ignoreSearch:true});if(cached)return cached}catch{}
+ return fetch(r)
+ })())
+}

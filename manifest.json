@@ -1,1 +1,1 @@
-{"name": "for four Bs", "short_name": "four Bs", "start_url": "./", "display": "standalone", "background_color": "#24221e", "theme_color": "#29251f"}
+{"name": "for four Bs", "short_name": "four Bs", "start_url": "./index.html", "display": "standalone", "background_color": "#24221e", "theme_color": "#29251f", "scope": "./", "id": "./"}
