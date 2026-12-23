@@ -1,1 +1,4 @@
-const C='ffb-v1';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','catalog.js','manifest.json']))));self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(r=>{if(r.ok){let q=r.clone();caches.open(C).then(c=>c.put(e.request,q))}return r}))));
+const C='fourBs-v02';
+self.oninstall=e=>e.waitUntil((async()=>{const c=await caches.open(C);for(const path of ['./','index.html','catalog.js','manifest.json'])await c.add(new Request(path,{cache:'reload'}));await self.skipWaiting()})());
+self.onactivate=e=>e.waitUntil(self.clients.claim());
+self.onfetch=e=>{if(e.request.url.startsWith(self.registration.scope))e.respondWith(caches.open(C).then(async c=>await c.match(e.request,{ignoreSearch:true})||fetch(e.request)))}
