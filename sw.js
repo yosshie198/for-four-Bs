@@ -1,0 +1,1 @@
+const C='ffb-v1';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','catalog.js','manifest.json']))));self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(r=>{if(r.ok){let q=r.clone();caches.open(C).then(c=>c.put(e.request,q))}return r}))));
